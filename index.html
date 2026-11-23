@@ -427,6 +427,8 @@ body.vn-solicitante #sidebar .nav-section:not(.nav-sec-padron){display:none!impo
 .pd-msgbox{background:#f2f8f4;border-left:4px solid #1fa862;border-radius:0 10px 10px 0;padding:12px 16px;margin-top:14px;font-size:.88rem;}
 .pd-hist{padding:8px 0;border-bottom:1px solid rgba(20,120,70,.08);}
 @media (max-width:640px){.pd-grid,.pd-tipos{grid-template-columns:1fr;}}
+
+.pd-alerta{background:#fdecea;border:1px solid #f1b3ae;color:#8a1c14;border-radius:10px;padding:10px 14px;margin:8px 0 12px;font-size:.82rem;line-height:1.5;}
 </style>
 </head>
 <body>
@@ -524,13 +526,6 @@ body.vn-solicitante #sidebar .nav-section:not(.nav-sec-padron){display:none!impo
         <div class="form-group"><label class="form-label">Telefone</label><input class="form-input" id="edit-sup-phone"></div>
         <div class="form-group"><label class="form-label">CNPJ</label><input class="form-input" id="edit-sup-cnpj" placeholder="00.000.000/0001-00" oninput="applyCNPJMask(this)"></div>
         <div class="form-group"><label class="form-label">Contato (nome)</label><input class="form-input" id="edit-sup-contato" placeholder="Nome do contato"></div>
-      </div>
-      <div class="section-title" style="margin-top:12px;">⭐ Qualificação</div>
-      <div class="rating-sliders">
-        <div class="rating-row"><label>Atendimento</label><div class="slider-wrap"><input type="range" min="0" max="10" value="5" id="edit-rat-atend" oninput="this.nextElementSibling.textContent=this.value"><span class="slider-val">5</span></div></div>
-        <div class="rating-row"><label>Financeiro</label><div class="slider-wrap"><input type="range" min="0" max="10" value="5" id="edit-rat-fin" oninput="this.nextElementSibling.textContent=this.value"><span class="slider-val">5</span></div></div>
-        <div class="rating-row"><label>Qualidade</label><div class="slider-wrap"><input type="range" min="0" max="10" value="5" id="edit-rat-qual" oninput="this.nextElementSibling.textContent=this.value"><span class="slider-val">5</span></div></div>
-        <div class="rating-row"><label>Prazo</label><div class="slider-wrap"><input type="range" min="0" max="10" value="5" id="edit-rat-prazo" oninput="this.nextElementSibling.textContent=this.value"><span class="slider-val">5</span></div></div>
       </div>
     </div>
     <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-edit-sup')">Cancelar</button><button class="btn btn-primary" onclick="salvarEdicaoFornecedor()">💾 Salvar</button></div>
@@ -733,7 +728,7 @@ body.vn-solicitante #sidebar .nav-section:not(.nav-sec-padron){display:none!impo
   <button class="nav-item" onclick="navTo('consulta',this)"><span class="icon">🔎</span> Consultar Pedidos</button>
   <button class="nav-item" onclick="navTo('ia',this)"><span class="icon">📈</span> Relatórios</button>
   <div class="nav-section">Fornecedores</div>
-  <button class="nav-item" onclick="navTo('fornecedores',this)"><span class="icon">🏢</span> Qualificação</button>
+  <button class="nav-item" onclick="navTo('fornecedores',this)"><span class="icon">🏢</span> Fornecedores</button>
   <div class="nav-section" id="nav-sec-admin" style="display:none">Administração</div>
   <button class="nav-item" id="nav-btn-usuarios" style="display:none" onclick="navTo('usuarios',this)"><span class="icon">👥</span> Usuários</button>
   <div class="sidebar-footer" id="sf-logged" style="display:none">
@@ -1202,8 +1197,9 @@ body.vn-solicitante #sidebar .nav-section:not(.nav-sec-padron){display:none!impo
       <div class="tab-panel active" id="fornecedores-tab-ranking">
         <div class="stats-row" id="qual-stats-row" style="margin-bottom:18px;"></div>
         <div class="table-wrap" style="margin-bottom:18px;">
-          <div class="table-header"><span class="table-header-title">🏆 Ranking de Fornecedores — Nota Final (Qualificação 60% + Conformidade 40%)</span></div>
-          <table><thead><tr><th>#</th><th>Fornecedor</th><th>Atendimento</th><th>Financeiro</th><th>Qualidade</th><th>Prazo</th><th>% Conforme</th><th>Nota Final</th></tr></thead>
+          <div class="table-header"><span class="table-header-title">🏆 Qualificação automática — notas fiscais e intercorrências</span></div>
+          <div style="padding:8px 18px;font-size:.76rem;color:var(--text3)">Sem avaliação prévia: a nota (0–10) é o % de entregas conferidas <b>sem intercorrência</b>, suavizado para fornecedores com poucos registros. Excelente ≥ 9 • Bom ≥ 8 • Regular ≥ 6,5 • Crítico abaixo disso. Com menos de 3 conferências fica “Em formação”.</div>
+          <table><thead><tr><th>#</th><th>Fornecedor</th><th>NFs recebidas</th><th>Conferências</th><th>Intercorrências</th><th>% sem intercorrência</th><th>Nota automática</th><th>Classificação</th></tr></thead>
           <tbody id="qual-ranking-body"></tbody></table>
         </div>
         <div class="table-wrap">
@@ -1226,13 +1222,6 @@ body.vn-solicitante #sidebar .nav-section:not(.nav-sec-padron){display:none!impo
             <div class="form-group"><label class="form-label">CNPJ</label><input class="form-input" id="sup-cnpj" placeholder="00.000.000/0001-00" oninput="applyCNPJMask(this)"></div>
             <div class="form-group"><label class="form-label">Contato (nome)</label><input class="form-input" id="sup-contato" placeholder="Nome do contato"></div>
           </div>
-          <div class="section-title" style="margin-top:16px;">⭐ Qualificação Inicial</div>
-          <div class="rating-sliders" style="max-width:500px;">
-            <div class="rating-row"><label>Atendimento (vendedores int/ext)</label><div class="slider-wrap"><input type="range" min="0" max="10" value="5" id="sup-rat-atend" oninput="this.nextElementSibling.textContent=this.value"><span class="slider-val">5</span></div></div>
-            <div class="rating-row"><label>Flexibilidade financeira</label><div class="slider-wrap"><input type="range" min="0" max="10" value="5" id="sup-rat-fin" oninput="this.nextElementSibling.textContent=this.value"><span class="slider-val">5</span></div></div>
-            <div class="rating-row"><label>Qualidade dos produtos</label><div class="slider-wrap"><input type="range" min="0" max="10" value="5" id="sup-rat-qual" oninput="this.nextElementSibling.textContent=this.value"><span class="slider-val">5</span></div></div>
-            <div class="rating-row"><label>Prazo de entrega</label><div class="slider-wrap"><input type="range" min="0" max="10" value="5" id="sup-rat-prazo" oninput="this.nextElementSibling.textContent=this.value"><span class="slider-val">5</span></div></div>
-          </div>
           <div style="margin-top:18px;"><button class="btn btn-primary" onclick="salvarFornecedor()">✅ Cadastrar Fornecedor</button></div>
         </div>
       </div>
@@ -1243,7 +1232,7 @@ body.vn-solicitante #sidebar .nav-section:not(.nav-sec-padron){display:none!impo
           <div class="search-wrap"><span class="search-icon">🔍</span><input class="search-input" placeholder="Buscar fornecedor..." id="search-forn" oninput="renderFornecedoresList()"></div>
         </div>
         <div class="table-wrap">
-          <table><thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Atend.</th><th>Fin.</th><th>Qual.</th><th>Prazo</th><th>Ações</th></tr></thead>
+          <table><thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>NFs</th><th>Qualificação</th><th>Ações</th></tr></thead>
           <tbody id="forn-list-body"></tbody></table>
         </div>
       </div>
@@ -1445,7 +1434,7 @@ body.vn-solicitante #sidebar .nav-section:not(.nav-sec-padron){display:none!impo
 var SKEY='fgSess';
 function ehMaster(u){ return !!u&&(u.isCreator===true||String(u.isCreator).toLowerCase()==='true'); }
 var PUB={test:1,confirmOCReceipt:1,markOCRead:1,login:1,register:1};
-var SOL_OK={me:1,logout:1,updateProfile:1,registrarPadronizacao:1,test:1};
+var SOL_OK={me:1,logout:1,updateProfile:1,registrarPadronizacao:1,checarDesqualificacao:1,test:1};
 var sess=null, expirando=false, listaCache=[], ultimoEmail='';
 // leitura em lote (login/me já trazem os dados): serve as leituras forçadas por alguns segundos
 var LOTE=['products','nf_history','movimentos','entregas','orders','val_alerts','config_vinculos','oc_list','padronizacoes'];
@@ -1556,12 +1545,18 @@ async function iniciarSessao(user){
   await carregarDados(user);
   if(!sess) return;                                   // sessão caiu durante a carga: tela de login já foi mostrada
   showApp();
+  try{                                                // mostra quanto tempo a carga levou (e, no balão, o tempo do servidor por aba)
+    var ms=Math.round(performance.now()-(window.__vnT0||performance.now())), el=document.querySelector('.vn-ver'), t=window.__vnTempos;
+    window.vnPerf={cliente_ms:ms,servidor:t||null};
+    if(el){ el.textContent='FarmaGest • A.H. Vila Nova • carga '+(ms/1000).toFixed(1).replace('.',',')+'s'; el.title=t?('Servidor, por aba (ms): '+Object.keys(t).map(function(k){return k+' '+t[k];}).join(' | ')):''; }
+  }catch(e){}
 }
 
 async function login(){
   var email=$('loginEmail').value.trim(), pass=$('loginPassword').value, lembrar=$('rememberMe').checked, er=$('loginError');
   er.style.display='none';
   if(!email||!pass){ er.textContent='Preencha e-mail e senha.'; er.style.display='block'; return; }
+  window.__vnT0=performance.now();
   showLoading('Verificando credenciais...');
   var r;
   try{ r=await chamar('login',{email:email,password:pass,remember:lembrar,prefetch:LOTE},45000); }
@@ -1571,16 +1566,17 @@ async function login(){
   if(ultimoEmail&&ultimoEmail!==String(r.user.email).toLowerCase()){      // outra pessoa no mesmo computador: começa do zero
     sess={token:r.token,exp:r.exp,user:r.user}; gravaSess(lembrar); location.reload(); return;
   }
-  sess={token:r.token,exp:r.exp,user:r.user}; gravaSess(lembrar); guardaLote(r.data);
+  sess={token:r.token,exp:r.exp,user:r.user}; gravaSess(lembrar); guardaLote(r.data); window.__vnTempos=r.tempos||null;
   $('loginPassword').value='';
   await iniciarSessao(r.user);
 }
 
 async function checkRemembered(){
   if(!sess||!sess.token) return false;
+  window.__vnT0=performance.now();
   try{
     var r=await comTimeout(chamar('me',{prefetch:LOTE},45000),46000);
-    if(r&&r.ok){ sess.user=r.user; regravaSess(); guardaLote(r.data); await iniciarSessao(r.user); return true; }
+    if(r&&r.ok){ sess.user=r.user; regravaSess(); guardaLote(r.data); window.__vnTempos=r.tempos||null; await iniciarSessao(r.user); return true; }
     limpaSess(); return false;
   }catch(e){
     // sem conexão: abre com os dados locais, mas só para quem já tinha sessão neste computador
@@ -1684,7 +1680,7 @@ async function salvarPerfil(){
   }catch(e){ hideLoading(); er.textContent='Erro ao salvar: '+e.message; er.style.display='block'; }
 }
 
-window.vnAuth={login:login,register:register,logout:logout,checkRemembered:checkRemembered,listUsers:listUsers,updateUser:updateUser,
+window.vnAuth={chamar:chamar,login:login,register:register,logout:logout,checkRemembered:checkRemembered,listUsers:listUsers,updateUser:updateUser,
   renderUsuarios:renderUsuarios,aprovar:aprovar,revogar:revogar,excluir:excluir,redefinir:redefinir,salvarPerfil:salvarPerfil,
   logado:function(){return !!(sess&&sess.token);},prefetch:prefetch,pre:pre,user:function(){return sess&&sess.user;},_sess:function(){return sess;}};
 })();
@@ -1717,7 +1713,7 @@ function navTo(page,el){
   const pageEl=document.getElementById('page-'+page);
   if(pageEl) pageEl.classList.add('active');
   if(el)el.classList.add('active');
-  const titles={dashboard:'Dashboard',pedidos:'Pedidos',produtos:'Cadastro de Produtos',nf:'Notas Fiscais',recebimento:'Recebimento de Mercadorias',entregas:'Controle de Entregas',validade:'Alertas de Validade',ia:'Relatórios & Resumo',consulta:'Consultar Pedidos',estoque:'Gestão de Estoque',criticos:'Itens Críticos',orders:'Ordens de Compra',fornecedores:'🏢 Qualificação de Fornecedores',usuarios:'👥 Usuários'};
+  const titles={dashboard:'Dashboard',pedidos:'Pedidos',produtos:'Cadastro de Produtos',nf:'Notas Fiscais',recebimento:'Recebimento de Mercadorias',entregas:'Controle de Entregas',validade:'Alertas de Validade',ia:'Relatórios & Resumo',consulta:'Consultar Pedidos',estoque:'Gestão de Estoque',criticos:'Itens Críticos',orders:'Ordens de Compra',fornecedores:'🏢 Fornecedores',usuarios:'👥 Usuários'};
   document.getElementById('page-title').textContent=titles[page]||page;
   document.getElementById('topbar-actions').innerHTML='';
   if(page==='pedidos'){document.getElementById('topbar-actions').innerHTML=`<button class="btn btn-primary" onclick="gerarPedido()">📑 Gerar Ordem de Compra</button>`;renderPedidos();}
@@ -5779,89 +5775,85 @@ function salvarFornecedor() {
   const row={
     id:'f_'+Date.now(), name, email, phone,
     cnpj:document.getElementById('sup-cnpj').value.trim(),
-    contato:document.getElementById('sup-contato')?.value.trim()||'',
-    ratingAtend:document.getElementById('sup-rat-atend').value,
-    ratingFin:document.getElementById('sup-rat-fin').value,
-    ratingQual:document.getElementById('sup-rat-qual').value,
-    ratingPrazo:document.getElementById('sup-rat-prazo').value,
+    contato:document.getElementById('sup-contato')?.value.trim()||''
   };
   showLoading('Cadastrando fornecedor...');
-  // CRÍTICO: gsInsert armazena dados dentro da coluna "json" no GAS
-  // Passamos o objeto completo; o GAS serializa como json string na célula
   gsInsert('fornecedores', row).then(res=>{
     gsCache['fornecedores']=null; window._fornecedores=[]; _fornecedores=[];
     hideLoading();
-    if(res && !res.error) {
-      toast('✅ Fornecedor cadastrado!');
-    } else {
-      toast('✅ Fornecedor salvo! (verifique conexão com banco)');
-    }
+    if(res && !res.error) { toast('✅ Fornecedor cadastrado!'); }
+    else { toast('✅ Fornecedor salvo! (verifique conexão com banco)'); }
     renderFornecedoresRanking();
     renderFornecedoresList();
     populateSupplierSelects();
-    document.getElementById('sup-name').value='';
-    document.getElementById('sup-email').value='';
-    document.getElementById('sup-phone').value='';
-    ['sup-rat-atend','sup-rat-fin','sup-rat-qual','sup-rat-prazo'].forEach(id=>{
-      const el=document.getElementById(id);if(el){el.value=5;el.nextElementSibling.textContent=5;}
-    });
+    ['sup-name','sup-email','sup-phone','sup-cnpj','sup-contato'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='';});
   });
 }
 
-async function renderFornecedoresRanking() {
+function _normForn(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''); }
+// Qualificação AUTOMÁTICA: notas fiscais recebidas + intercorrências (conferências com divergência).
+// Nota (0-10) = % sem intercorrência, suavizada (prior de 90% com peso de 3 entregas) para poucos registros.
+function qualificacaoAutomatica(confs){
+  const porId={};
+  confs.forEach(c=>{
+    const st=porId[String(c.supplierId)]||(porId[String(c.supplierId)]={total:0,divs:0,days:[]});
+    st.total++; if(c.resultado==='divergente') st.divs++;
+    if(c.dateBilling&&c.dateReceived){ const d=Math.round((new Date(c.dateReceived)-new Date(c.dateBilling))/86400000); if(!isNaN(d)&&d>=0) st.days.push(d); }
+  });
+  const nfPorNome={};
+  (typeof nfHistory!=='undefined'?nfHistory:[]).forEach(n=>{ const k=_normForn(n.fornecedor); if(k) nfPorNome[k]=(nfPorNome[k]||0)+1; });
+  return _fornecedores.map(s=>{
+    const st=porId[String(s.id)]||{total:0,divs:0,days:[]};
+    const nfs=nfPorNome[_normForn(s.name)]||0, conferidas=st.total, conformes=conferidas-st.divs;
+    const nota=conferidas>0?Math.round(10*(conformes+3*0.9)/(conferidas+3)*10)/10:null;
+    const pct=conferidas>0?Math.round(conformes/conferidas*100):null;
+    let cls,cor;
+    if(nota===null){ cls=nfs>0?'Aguardando conferência':'Sem histórico'; cor='badge-gray'; }
+    else if(conferidas<3){ cls='Em formação'; cor='badge-gray'; }
+    else if(nota>=9){ cls='Excelente'; cor='badge-green'; }
+    else if(nota>=8){ cls='Bom'; cor='badge-green'; }
+    else if(nota>=6.5){ cls='Regular'; cor='badge-yellow'; }
+    else { cls='Crítico'; cor='badge-red'; }
+    return {...s,nfs,conferidas,divs:st.divs,pct,nota,cls,cor,days:st.days};
+  });
+}
+async function _confsParaQualificacao(){
   if(!_fornecedores.length) await loadFornecedoresData();
-  const rawConfs = _conferencias.length ? _conferencias : await gsGetAll('conf_entregas',true);
-  const confs = Array.isArray(rawConfs) ? rawConfs.map(_parseGASRow) : [];
-
-  // Stats
-  const total=confs.length;
-  const conformes=confs.filter(c=>c.resultado==='conforme').length;
+  if(_conferencias.length) return _conferencias.map(_parseGASRow);
+  const raw=await gsGetAll('conf_entregas',true);
+  return Array.isArray(raw)?raw.map(_parseGASRow):[];
+}
+async function renderFornecedoresRanking() {
+  const confs=await _confsParaQualificacao();
+  const q=qualificacaoAutomatica(confs);
+  const comDados=q.filter(s=>s.nota!==null).sort((a,b)=>b.nota-a.nota||b.nfs-a.nfs);
+  const semDados=q.filter(s=>s.nota===null).sort((a,b)=>b.nfs-a.nfs);
+  const ranked=comDados.concat(semDados);
+  const totalNF=(typeof nfHistory!=='undefined'?nfHistory.length:0);
   const divs=confs.filter(c=>c.resultado==='divergente').length;
+  const criticos=q.filter(s=>s.cls==='Crítico').length;
   const statsEl=document.getElementById('qual-stats-row');
   if(statsEl) statsEl.innerHTML=`
     <div class="stat-card accent"><div class="stat-label">Fornecedores</div><div class="stat-value">${_fornecedores.length}</div></div>
-    <div class="stat-card green"><div class="stat-label">Entregas Conformes</div><div class="stat-value">${conformes}</div></div>
-    <div class="stat-card warn"><div class="stat-label">Divergências</div><div class="stat-value">${divs}</div></div>
-    <div class="stat-card"><div class="stat-label">Total Conferências</div><div class="stat-value">${total}</div></div>`;
-
-  // Ranking
-  const deliveryStats={};
-  confs.forEach(c=>{
-    if(!deliveryStats[c.supplierId]) deliveryStats[c.supplierId]={total:0,conformes:0,days:[]};
-    deliveryStats[c.supplierId].total++;
-    if(c.resultado==='conforme') deliveryStats[c.supplierId].conformes++;
-    if(c.dateBilling&&c.dateReceived){
-      const d=Math.round((new Date(c.dateReceived)-new Date(c.dateBilling))/(86400000));
-      if(!isNaN(d)&&d>=0) deliveryStats[c.supplierId].days.push(d);
-    }
-  });
-
-  const ranked=_fornecedores.map(s=>{
-    const st=deliveryStats[s.id]||{total:0,conformes:0,days:[]};
-    const pct=st.total>0?(st.conformes/st.total*100):100;
-    const rA=Number(s.ratingAtend)||0,rF=Number(s.ratingFin)||0,rQ=Number(s.ratingQual)||0,rP=Number(s.ratingPrazo)||0;
-    const qualAvg=(rA+rF+rQ+rP)/4;
-    const score=(qualAvg*0.6+(pct/10)*0.4).toFixed(1);
-    return{...s,pct:pct.toFixed(0),score:Number(score),total:st.total,days:st.days};
-  }).sort((a,b)=>b.score-a.score);
-
+    <div class="stat-card green"><div class="stat-label">NFs recebidas</div><div class="stat-value">${totalNF}</div></div>
+    <div class="stat-card warn"><div class="stat-label">Intercorrências</div><div class="stat-value">${divs}</div></div>
+    <div class="stat-card"><div class="stat-label">Fornecedores críticos</div><div class="stat-value">${criticos}</div></div>`;
   const medals=['🥇','🥈','🥉'];
   const tbody=document.getElementById('qual-ranking-body');
   if(tbody) tbody.innerHTML=ranked.map((s,i)=>{
-    const c=s.score>=8?'var(--green)':s.score>=6?'var(--yellow)':'var(--red)';
+    const cor=s.nota===null?'var(--text3)':s.nota>=8?'var(--green)':s.nota>=6.5?'var(--yellow)':'var(--red)';
+    const medalha=(s.nota!==null&&s.conferidas>=3&&i<3)?medals[i]:(i+1);
     return`<tr>
-      <td style="font-size:1.1rem">${medals[i]||(i+1)}</td>
-      <td><b>${s.name}</b><br><span class="dim" style="font-size:0.72rem">${s.total} entrega(s)</span></td>
-      <td>${Number(s.ratingAtend)||'—'}/10</td>
-      <td>${Number(s.ratingFin)||'—'}/10</td>
-      <td>${Number(s.ratingQual)||'—'}/10</td>
-      <td>${Number(s.ratingPrazo)||'—'}/10</td>
-      <td><span class="badge ${Number(s.pct)>=80?'badge-green':Number(s.pct)>=60?'badge-yellow':'badge-red'}">${s.pct}%</span></td>
-      <td><b style="color:${c};font-size:1rem">${s.score}</b>/10</td>
+      <td style="font-size:1.1rem">${medalha}</td>
+      <td><b>${s.name}</b><br><span class="dim" style="font-size:0.72rem">${s.cnpj||''}</span></td>
+      <td>${s.nfs}</td>
+      <td>${s.conferidas}</td>
+      <td>${s.divs?'<span class="badge badge-red">'+s.divs+'</span>':'<span class="dim">0</span>'}</td>
+      <td>${s.pct===null?'—':'<span class="badge '+(s.pct>=90?'badge-green':s.pct>=70?'badge-yellow':'badge-red')+'">'+s.pct+'%</span>'}</td>
+      <td>${s.nota===null?'—':'<b style="color:'+cor+';font-size:1rem">'+String(s.nota).replace('.',',')+'</b>/10'}</td>
+      <td><span class="badge ${s.cor}">${s.cls}</span></td>
     </tr>`;
   }).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:24px">Nenhum fornecedor cadastrado.</td></tr>';
-
-  // KPI table
   const tbody2=document.getElementById('qual-kpi-body');
   if(tbody2) tbody2.innerHTML=ranked.filter(s=>s.days.length>0).map(s=>{
     const avg=(s.days.reduce((a,b)=>a+b,0)/s.days.length).toFixed(1);
@@ -5873,24 +5865,25 @@ async function renderFornecedoresRanking() {
 }
 
 async function renderFornecedoresList() {
-  if(!_fornecedores.length) await loadFornecedoresData();
+  const confs=await _confsParaQualificacao();
+  const qual={}; qualificacaoAutomatica(confs).forEach(s=>{qual[s.id]=s;});
   const q=(document.getElementById('search-forn')?.value||'').toLowerCase();
   const data=_fornecedores.filter(s=>!q||s.name.toLowerCase().includes(q));
   const tbody=document.getElementById('forn-list-body');
   if(!tbody) return;
-  tbody.innerHTML=data.map(s=>`<tr>
+  tbody.innerHTML=data.map(s=>{
+    const a=qual[s.id]||{nfs:0,cls:'Sem histórico',cor:'badge-gray',nota:null};
+    return `<tr>
     <td><b>${s.name}</b><br><span class="dim" style="font-size:0.72rem">${s.cnpj||''}</span></td>
     <td class="dim">${s.email||'—'}</td>
     <td class="dim">${s.phone||'—'}</td>
-    <td>${Number(s.ratingAtend)||'—'}/10</td>
-    <td>${Number(s.ratingFin)||'—'}/10</td>
-    <td>${Number(s.ratingQual)||'—'}/10</td>
-    <td>${Number(s.ratingPrazo)||'—'}/10</td>
+    <td>${a.nfs}</td>
+    <td><span class="badge ${a.cor}">${a.cls}</span>${a.nota===null?'':' <b style="font-size:.8rem">'+String(a.nota).replace('.',',')+'</b>'}</td>
     <td style="display:flex;gap:6px;flex-wrap:wrap;">
       <button class="btn btn-sm btn-secondary" onclick="abrirEditFornecedor('${s.id}')">✏️ Editar</button>
       <button class="btn btn-sm btn-danger" onclick="excluirFornecedor('${s.id}')">🗑</button>
     </td>
-  </tr>`).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:24px">Nenhum fornecedor.</td></tr>';
+  </tr>`;}).join('')||'<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:24px">Nenhum fornecedor.</td></tr>';
 }
 
 function abrirEditFornecedor(id) {
@@ -5902,9 +5895,6 @@ function abrirEditFornecedor(id) {
   document.getElementById('edit-sup-phone').value=s.phone||'';
   document.getElementById('edit-sup-cnpj').value=s.cnpj||'';
   if(document.getElementById('edit-sup-contato')) document.getElementById('edit-sup-contato').value=s.contato||'';
-  const set=(elId,val)=>{const el=document.getElementById(elId);if(el){el.value=val||5;el.nextElementSibling.textContent=el.value;}};
-  set('edit-rat-atend',s.ratingAtend); set('edit-rat-fin',s.ratingFin);
-  set('edit-rat-qual',s.ratingQual); set('edit-rat-prazo',s.ratingPrazo);
   document.getElementById('modal-edit-sup').classList.add('open');
 }
 
@@ -5914,8 +5904,6 @@ async function salvarEdicaoFornecedor() {
   const email=document.getElementById('edit-sup-email').value.trim();
   if(!name||!email){toast('Informe nome e e-mail.');return;}
   showLoading('Salvando...');
-  // CRÍTICO: gsUpdate só atualiza a coluna "json". É preciso ler o registro atual,
-  // fazer merge e gravar o json completo — igual ao padrão _updateUser para usuários.
   const rows = await gsGetAll('fornecedores', true);
   const row = rows.find(r => String(r.id) === String(id));
   const current = row ? _parseGASRow(row) : {};
@@ -5924,11 +5912,7 @@ async function salvarEdicaoFornecedor() {
     name, email,
     phone: document.getElementById('edit-sup-phone').value,
     cnpj: document.getElementById('edit-sup-cnpj').value.trim(),
-    contato: document.getElementById('edit-sup-contato')?.value.trim()||'',
-    ratingAtend: document.getElementById('edit-rat-atend').value,
-    ratingFin: document.getElementById('edit-rat-fin').value,
-    ratingQual: document.getElementById('edit-rat-qual').value,
-    ratingPrazo: document.getElementById('edit-rat-prazo').value
+    contato: document.getElementById('edit-sup-contato')?.value.trim()||''
   };
   await gsUpdate('fornecedores', id, { json: JSON.stringify(merged) });
   gsCache['fornecedores']=null; _fornecedores=[]; window._fornecedores=[];
@@ -6368,22 +6352,9 @@ function enviarEmailNaoConformidade(delivery,supplier,attachments=[]) {
 
 // ── PENALIZAÇÃO DE FORNECEDOR POR DIVERGÊNCIA ────────────────────────────────
 async function _penalizarFornecedorDivergencia(fornecedorNome, numProblemas){
-  try {
-    if(!_fornecedores.length) await loadFornecedoresData();
-    const sup = _fornecedores.find(s=>(s.name||'').toLowerCase()===fornecedorNome.toLowerCase());
-    if(!sup) return;
-    const penalidade = Math.min(numProblemas * 0.5, 2);
-    const novaQual = Math.max(0, parseFloat(sup.ratingQual||5) - penalidade).toFixed(1);
-    const novaPrazo = Math.max(0, parseFloat(sup.ratingPrazo||5) - penalidade*0.5).toFixed(1);
-    // CRÍTICO: usa padrão read-merge-write (só gsUpdate com json serializado funciona no GAS)
-    const rows = await gsGetAll('fornecedores', true);
-    const row = rows.find(r => String(r.id) === String(sup.id));
-    const current = row ? _parseGASRow(row) : sup;
-    const merged = { ...current, ratingQual: novaQual, ratingPrazo: novaPrazo };
-    await gsUpdate('fornecedores', sup.id, { json: JSON.stringify(merged) });
-    gsCache['fornecedores']=null; _fornecedores=[]; window._fornecedores=[];
-    console.log(`Fornecedor ${fornecedorNome} penalizado: Qual ${novaQual}, Prazo ${novaPrazo}`);
-  } catch(e){ console.warn('Penalização fornecedor falhou:', e); }
+  // v6: não existe mais nota manual para penalizar. A divergência já fica registrada na conferência da entrega
+  // e entra sozinha no cálculo da qualificação automática (menos gravações, sistema mais leve).
+  return;
 }
 
 // ── NAVEGAÇÃO ROBUSTA PARA RECEBIMENTO ───────────────────────────────────────
@@ -9748,7 +9719,7 @@ window.vlRoleChange=function(){
 };
 
 /* ───────────── estado ───────────── */
-var P={lista:[],carregado:false,carregando:false,filtro:{q:'',tipo:'',status:''},form:null,fotos:[],busca:''};
+var P={lista:[],carregado:false,carregando:false,filtro:{q:'',tipo:'',status:'',multi:false},form:null,fotos:[],busca:'',grupo:null,tmr:null};
 var STATUS={pendente:['⏳ Pendente','badge-yellow'],em_analise:['🔎 Em análise','badge-blue'],aprovada:['✅ Aprovada','badge-green'],concluida:['🏁 Concluída','badge-green'],recusada:['🚫 Recusada','badge-red']};
 var MOTIVOS={
   padronizacao:['Novo tratamento / procedimento','Substituir item atual','Falta de alternativa / desabastecimento','Redução de custo','Melhor resultado clínico','Outro'],
@@ -9793,36 +9764,63 @@ function criaPagina(){
 function topbarBotao(){
   var t=$('topbar-actions'); if(t) t.innerHTML='<button class="btn btn-primary" onclick="PAD.novo()">➕ Nova solicitação</button>';
 }
+function norm(s){ return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''); }
+function chave(cod,marca){ var c=String(cod||'').toUpperCase().replace(/[^A-Z0-9]/g,''), m=norm(marca); return (c&&m)?c+'|'+m:''; }
+function chaveDe(r){ return r.chave||chave((r.produto||{}).codigo,(r.produto||{}).marca); }
+// Grupos de DESQUALIFICAÇÃO: mesmo item + mesma marca (ignora recusadas)
+function grupos(){
+  var g={};
+  P.lista.forEach(function(r){
+    if(r.tipo!=='desqualificacao'||r.status==='recusada') return;
+    var k=chaveDe(r); if(!k) return;
+    var o=g[k]||(g[k]={chave:k,nome:(r.produto||{}).nome,codigo:(r.produto||{}).codigo,marca:(r.produto||{}).marca,reqs:[],setores:{}});
+    o.reqs.push(r); var st=String(r.setor||'').trim()||'(sem setor)'; o.setores[st]=(o.setores[st]||0)+1;
+  });
+  return g;
+}
+function nSetores(g){ return Object.keys(g.setores).length; }
+function listaSetores(g){ return Object.keys(g.setores).map(function(k){return esc(k)+(g.setores[k]>1?' ('+g.setores[k]+')':'');}).join(' • '); }
+
 function renderPagina(){
   var c=$('padron-corpo'); if(!c) return;
   var l=minhaLista(), cont=function(s){return l.filter(function(r){return r.status===s;}).length;};
-  var f=P.filtro, q=semAcento(f.q).toLowerCase();
+  var f=P.filtro, q=semAcento(f.q).toLowerCase(), G=ehAdmin()?grupos():{};
   var vis=l.filter(function(r){
     if(f.tipo&&r.tipo!==f.tipo) return false; if(f.status&&r.status!==f.status) return false;
+    if(f.multi){ var g0=G[chaveDe(r)]; if(!(r.tipo==='desqualificacao'&&g0&&nSetores(g0)>=2)) return false; }
     if(q){ var t=semAcento([r.id,(r.produto||{}).nome,(r.produto||{}).codigo,(r.produto||{}).marca,r.setor,(r.solicitante||{}).nome].join(' ')).toLowerCase(); if(t.indexOf(q)<0) return false; }
     return true;
   });
   var titulo=ehAdmin()?'Todas as solicitações':'Minhas solicitações';
+  var multi=Object.keys(G).map(function(k){return G[k];}).filter(function(g){return nSetores(g)>=2;}).sort(function(a,b){return nSetores(b)-nSetores(a)||b.reqs.length-a.reqs.length;});
+  var painel=multi.length?'<div class="dash-card" style="margin-bottom:18px;border-left:4px solid #d64541"><h4>👥 Itens com mais de um setor pedindo desqualificação <span style="color:var(--text3);font-weight:500">('+multi.length+')</span></h4>'+
+    '<div style="overflow-x:auto"><table><thead><tr><th>Item</th><th>Marca</th><th>Setores</th><th>Solicitações</th><th>Em aberto</th><th></th></tr></thead><tbody>'+
+    multi.map(function(g){ var ab=g.reqs.filter(function(r){return r.status==='pendente'||r.status==='em_analise';}).length;
+      return '<tr><td><b>'+esc(g.nome)+'</b><div style="font-size:.72rem;color:var(--text3)">cód '+esc(g.codigo)+'</div></td><td><b>'+esc(g.marca)+'</b></td><td><span class="badge badge-red">👥 '+nSetores(g)+'</span> '+listaSetores(g)+'</td><td>'+g.reqs.length+'</td><td>'+(ab?'<span class="badge badge-yellow">'+ab+'</span>':'—')+'</td>'+
+        '<td><button class="btn btn-sm btn-primary" onclick="PAD.verGrupo(\''+esc(g.chave)+'\')">Gerenciar</button></td></tr>'; }).join('')+
+    '</tbody></table></div></div>':'';
   c.innerHTML=
    '<div class="stats-row">'+
      '<div class="stat-card warn"><div class="stat-label">PENDENTES</div><div class="stat-value">'+cont('pendente')+'</div></div>'+
      '<div class="stat-card"><div class="stat-label">EM ANÁLISE</div><div class="stat-value">'+cont('em_analise')+'</div></div>'+
      '<div class="stat-card green"><div class="stat-label">APROVADAS / CONCLUÍDAS</div><div class="stat-value">'+(cont('aprovada')+cont('concluida'))+'</div></div>'+
      '<div class="stat-card"><div class="stat-label">RECUSADAS</div><div class="stat-value">'+cont('recusada')+'</div></div>'+
-   '</div>'+
+   '</div>'+painel+
    '<div class="table-wrap"><div class="table-header"><div class="table-header-title">'+titulo+' <span style="color:var(--text3);font-weight:500">('+vis.length+')</span></div>'+
-     '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
-       '<input class="form-input" style="max-width:220px" placeholder="Buscar produto, setor, nº…" value="'+esc(f.q)+'" oninput="PAD.filtra(\'q\',this.value)">'+
+     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+
+       '<input class="form-input" style="max-width:220px" placeholder="Buscar produto, marca, setor, nº…" value="'+esc(f.q)+'" oninput="PAD.filtra(\'q\',this.value)">'+
        '<select class="form-input" style="max-width:170px" onchange="PAD.filtra(\'tipo\',this.value)"><option value="">Todos os tipos</option><option value="padronizacao"'+(f.tipo==='padronizacao'?' selected':'')+'>🆕 Padronização</option><option value="desqualificacao"'+(f.tipo==='desqualificacao'?' selected':'')+'>⛔ Desqualificação</option></select>'+
        '<select class="form-input" style="max-width:160px" onchange="PAD.filtra(\'status\',this.value)"><option value="">Todos os status</option>'+Object.keys(STATUS).map(function(k){return '<option value="'+k+'"'+(f.status===k?' selected':'')+'>'+STATUS[k][0]+'</option>';}).join('')+'</select>'+
+       (ehAdmin()?'<label style="font-size:.78rem;display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" '+(f.multi?'checked':'')+' onchange="PAD.filtra(\'multi\',this.checked)"> só vários setores</label>':'')+
        '<button class="btn btn-secondary" onclick="PAD.recarrega()">🔄</button>'+
      '</div></div>'+
      '<div style="overflow-x:auto"><table><thead><tr><th>Nº</th><th>Tipo</th><th>Produto</th><th>Setor</th>'+(ehAdmin()?'<th>Solicitante</th>':'')+'<th>Data</th><th>Status</th><th></th></tr></thead><tbody>'+
      (vis.length?vis.map(function(r){
-       var p=r.produto||{}, st=STATUS[r.status]||[r.status,'badge-gray'];
+       var p=r.produto||{}, st=STATUS[r.status]||[r.status,'badge-gray'], g=(r.tipo==='desqualificacao')?G[chaveDe(r)]:null;
+       var grp=(g&&nSetores(g)>=2)?' <span class="badge badge-red" title="'+nSetores(g)+' setores solicitaram o mesmo item e marca">👥 '+nSetores(g)+' setores</span>':'';
        return '<tr style="cursor:pointer" onclick="PAD.ver(\''+esc(r.id)+'\')"><td><b>'+esc(r.id)+'</b>'+(r.urgencia==='alta'?' <span class="badge badge-red">URGENTE</span>':'')+'</td>'+
          '<td>'+(r.tipo==='padronizacao'?'<span class="badge badge-green">🆕 Padronização</span>':'<span class="badge badge-red">⛔ Desqualificação</span>')+'</td>'+
-         '<td><b>'+esc(p.nome)+'</b>'+(p.marca?'<div style="font-size:.74rem;color:var(--text3)">'+esc(p.marca)+'</div>':'')+'</td><td>'+esc(r.setor)+'</td>'+
+         '<td><b>'+esc(p.nome)+'</b>'+(p.marca?'<div style="font-size:.74rem;color:var(--text3)">'+esc(p.marca)+'</div>':'')+grp+'</td><td>'+esc(r.setor)+'</td>'+
          (ehAdmin()?'<td>'+esc((r.solicitante||{}).nome||(r.solicitante||{}).email)+'</td>':'')+
          '<td style="white-space:nowrap">'+esc(fmtDataHora(r.criado_em))+'</td><td><span class="badge '+st[1]+'">'+st[0]+'</span></td>'+
          '<td>'+((r.imagens||[]).length?'📎 '+r.imagens.length:'')+'</td></tr>';
@@ -9837,56 +9835,97 @@ function garanteModais(){
   d.innerHTML='<div class="modal" style="max-width:760px;width:96vw;max-height:94vh"><div class="modal-header"><h3 id="pd-titulo">📝 Nova solicitação</h3><button class="modal-close" onclick="PAD.fechaForm()">✕</button></div><div class="modal-body" id="pd-corpo"></div><div class="modal-footer"><span id="pd-msg" style="margin-right:auto;font-size:.8rem"></span><button class="btn btn-secondary" onclick="PAD.fechaForm()">Cancelar</button><button class="btn btn-primary" id="pd-enviar" onclick="PAD.enviar()">📨 Enviar solicitação</button></div></div>';
   document.body.appendChild(d);
   var v=document.createElement('div'); v.className='modal-overlay'; v.id='modal-padron-ver';
-  v.innerHTML='<div class="modal" style="max-width:820px;width:96vw;max-height:94vh"><div class="modal-header"><h3 id="pv-titulo"></h3><button class="modal-close" onclick="PAD.fechaVer()">✕</button></div><div class="modal-body" id="pv-corpo"></div><div class="modal-footer"><button class="btn btn-secondary" onclick="PAD.fechaVer()">Fechar</button></div></div>';
+  v.innerHTML='<div class="modal" style="max-width:860px;width:96vw;max-height:94vh"><div class="modal-header"><h3 id="pv-titulo"></h3><button class="modal-close" onclick="PAD.fechaVer()">✕</button></div><div class="modal-body" id="pv-corpo"></div><div class="modal-footer"><button class="btn btn-secondary" onclick="PAD.fechaVer()">Fechar</button></div></div>';
   document.body.appendChild(v);
 }
 function novoForm(){
   var u=usuario();
-  P.form={tipo:'padronizacao',setor:(u&&u.setor)||'',nome:'',codigo:'',marca:'',apresentacao:'',fornecedor:'',consumo:'',motivo:'',urgencia:'normal',mensagem:''};
-  P.fotos=[]; P.busca='';
+  P.form={tipo:'padronizacao',setor:(u&&u.setor)||'',nome:'',codigo:'',marca:'',apresentacao:'',consumo:'',motivo:'',urgencia:'normal',mensagem:''};
+  P.fotos=[]; P.busca=''; P.grupo=null;
   garanteModais(); renderForm(); $('pd-msg').textContent=''; $('pd-enviar').disabled=false; $('pd-enviar').textContent='📨 Enviar solicitação';
   $('modal-padron-form').classList.add('open');
 }
+function marcasDe(codigo){
+  var p=produtos().find(function(x){return String(x.cod_bionexo)===String(codigo)||String(x.cod_hlr)===String(codigo);}); if(!p) return [];
+  var set={}; [p.marcas_pad,p.marcas_desq].forEach(function(t){ String(t||'').split(/[,;\/\n]+/).forEach(function(m){ m=m.trim(); if(m) set[m]=1; }); });
+  return Object.keys(set).slice(0,30);
+}
 function renderForm(){
   var f=P.form, ehPad=f.tipo==='padronizacao';
-  var sug='';
-  if(P.busca&&P.busca.length>=2){
-    var q=semAcento(P.busca).toLowerCase();
-    var lst=produtos().filter(function(p){return semAcento(p.material).toLowerCase().indexOf(q)>=0||String(p.cod_bionexo).toLowerCase()===q||String(p.cod_hlr).toLowerCase()===q;}).slice(0,7);
-    sug='<div class="pd-sugs">'+(lst.map(function(p){return '<div class="oci-sug" onclick="PAD.escolheProd('+p.id+')"><b>'+esc(p.material)+'</b> <span style="color:var(--text3)">cód '+esc(p.cod_bionexo)+(p.cod_hlr&&p.cod_hlr!==p.cod_bionexo?' / '+esc(p.cod_hlr):'')+'</span></div>';}).join('')||'<div style="padding:8px;color:var(--text3);font-size:.78rem">Nada encontrado no cadastro — preencha os dados abaixo manualmente.</div>')+'</div>';
-  }
   var campo=function(label,id,val,ph,extra){return '<div class="pd-f"><label>'+label+'</label><input class="form-input" id="'+id+'" value="'+esc(val)+'" placeholder="'+esc(ph||'')+'" oninput="PAD.set(\''+id.replace('pd-','')+'\',this.value)" '+(extra||'')+'></div>';};
+  var produto='';
+  if(ehPad){
+    // Padronização: item NOVO, que ainda não existe no catálogo -> só digitar
+    produto=
+      '<div class="pd-chip" style="background:rgba(37,99,235,.07);border-color:rgba(37,99,235,.25);color:#1d4fa8">ℹ️ Para itens <b>novos</b>, que ainda não fazem parte do catálogo do hospital.</div>'+
+      campo('Nome / descrição do produto *','pd-nome',f.nome,'Ex.: Cateter venoso central 7Fr — 3 vias')+
+      '<div class="pd-grid">'+campo('Marca / fabricante','pd-marca',f.marca,'')+campo('Apresentação / concentração','pd-apresentacao',f.apresentacao,'Ex.: caixa com 10 unidades')+'</div>'+
+      campo('Consumo médio mensal estimado','pd-consumo',f.consumo,'Ex.: 40 unidades');
+  } else {
+    // Desqualificação: precisa escolher um item do ESTOQUE
+    var sug='';
+    if(!f.codigo&&P.busca&&P.busca.length>=2){
+      var q=semAcento(P.busca).toLowerCase();
+      var lst=produtos().filter(function(p){return semAcento(p.material).toLowerCase().indexOf(q)>=0||String(p.cod_bionexo).toLowerCase()===q||String(p.cod_hlr).toLowerCase()===q;}).slice(0,8);
+      sug='<div class="pd-sugs">'+(lst.map(function(p){return '<div class="oci-sug" onclick="PAD.escolheProd('+p.id+')"><b>'+esc(p.material)+'</b> <span style="color:var(--text3)">cód '+esc(p.cod_bionexo)+(p.cod_hlr&&p.cod_hlr!==p.cod_bionexo?' / '+esc(p.cod_hlr):'')+'</span></div>';}).join('')||'<div style="padding:8px;color:var(--text3);font-size:.78rem">Nenhum item do estoque encontrado com esse nome/código.</div>')+'</div>';
+    }
+    var item=f.codigo
+      ?'<div class="pd-chip" style="font-size:.86rem">✅ <b>'+esc(f.nome)+'</b> — código <b>'+esc(f.codigo)+'</b> <a onclick="PAD.limpaProd()">trocar item</a></div>'
+      :'<div class="pd-f"><label>Item do estoque *</label><input class="form-input" id="pd-busca" placeholder="Digite o nome ou o código do item do estoque…" value="'+esc(P.busca)+'" oninput="PAD.busca(this.value)" autocomplete="off">'+sug+'</div>';
+    var marcas=f.codigo?marcasDe(f.codigo):[];
+    produto=item+
+      '<div class="pd-f"><label>Marca a ser desqualificada *</label><input class="form-input" id="pd-marca" list="pd-marcas" value="'+esc(f.marca)+'" placeholder="Ex.: Descarpack" oninput="PAD.set(\'marca\',this.value);PAD.verificaGrupo()" '+(f.codigo?'':'disabled')+'>'+
+      '<datalist id="pd-marcas">'+marcas.map(function(m){return '<option value="'+esc(m)+'">';}).join('')+'</datalist></div>'+
+      '<div id="pd-grupo"></div>';
+  }
   $('pd-corpo').innerHTML=
     '<div class="pd-tipos">'+
-      '<div class="pd-tipo'+(ehPad?' on pad':'')+'" onclick="PAD.tipo(\'padronizacao\')"><div class="ic">🆕</div><b>Padronização</b><span>Incluir um item na padronização do hospital</span></div>'+
-      '<div class="pd-tipo'+(!ehPad?' on desq':'')+'" onclick="PAD.tipo(\'desqualificacao\')"><div class="ic">⛔</div><b>Desqualificação</b><span>Retirar / despadronizar um item ou marca</span></div>'+
+      '<div class="pd-tipo'+(ehPad?' on pad':'')+'" onclick="PAD.tipo(\'padronizacao\')"><div class="ic">🆕</div><b>Padronização</b><span>Solicitar um item novo, que ainda não está no catálogo</span></div>'+
+      '<div class="pd-tipo'+(!ehPad?' on desq':'')+'" onclick="PAD.tipo(\'desqualificacao\')"><div class="ic">⛔</div><b>Desqualificação</b><span>Retirar um item/marca do estoque do hospital</span></div>'+
     '</div>'+
     '<div class="pd-sec">📌 Quem está solicitando</div>'+
     '<div class="pd-grid">'+campo('Setor *','pd-setor',f.setor,'Ex.: UTI Adulto, Centro Cirúrgico')+
       '<div class="pd-f"><label>Urgência</label><select class="form-input" id="pd-urgencia" onchange="PAD.set(\'urgencia\',this.value)"><option value="normal"'+(f.urgencia==='normal'?' selected':'')+'>Normal</option><option value="alta"'+(f.urgencia==='alta'?' selected':'')+'>Alta</option></select></div></div>'+
-    '<div class="pd-sec">💊 Dados do produto</div>'+
-    '<div class="pd-f"><label>Buscar no cadastro do hospital <span style="font-weight:500;text-transform:none;letter-spacing:0">(opcional'+(!ehPad?' — recomendado':'')+')</span></label>'+
-      '<input class="form-input" id="pd-busca" placeholder="Digite o nome ou o código do item…" value="'+esc(P.busca)+'" oninput="PAD.busca(this.value)" autocomplete="off">'+sug+'</div>'+
-    (f.codigo?'<div class="pd-chip">✅ Item do cadastro: código <b>'+esc(f.codigo)+'</b> <a onclick="PAD.limpaProd()">remover vínculo</a></div>':'')+
-    campo('Nome / descrição do produto *','pd-nome',f.nome,'Ex.: Dipirona 500 mg/mL — ampola 2 mL')+
-    '<div class="pd-grid">'+campo('Marca / fabricante','pd-marca',f.marca,'')+campo('Apresentação / concentração','pd-apresentacao',f.apresentacao,'Ex.: caixa com 100 ampolas')+'</div>'+
-    '<div class="pd-grid">'+campo(ehPad?'Fornecedor sugerido':'Fornecedor atual','pd-fornecedor',f.fornecedor,'')+campo('Consumo médio mensal','pd-consumo',f.consumo,'Ex.: 200 unidades')+'</div>'+
+    '<div class="pd-sec">'+(ehPad?'💊 Dados do produto novo':'💊 Item e marca')+'</div>'+produto+
     '<div class="pd-f"><label>'+(ehPad?'Motivo da padronização *':'Motivo da desqualificação *')+'</label><select class="form-input" id="pd-motivo" onchange="PAD.set(\'motivo\',this.value)"><option value="">Selecione…</option>'+MOTIVOS[f.tipo].map(function(m){return '<option'+(f.motivo===m?' selected':'')+'>'+m+'</option>';}).join('')+'</select></div>'+
     '<div class="pd-sec">💬 Mensagem</div>'+
-    '<div class="pd-f"><label>Justifique o pedido *</label><textarea class="form-input" id="pd-mensagem" rows="5" placeholder="'+(ehPad?'Explique a necessidade clínica/assistencial, onde será usado e por que o item atual não atende.':'Descreva o problema ocorrido (lote, data, setor, o que aconteceu) e se há alternativa.')+'" oninput="PAD.set(\'mensagem\',this.value)">'+esc(f.mensagem)+'</textarea></div>'+
+    '<div class="pd-f"><label>Justifique o pedido *</label><textarea class="form-input" id="pd-mensagem" rows="5" placeholder="'+(ehPad?'Explique a necessidade clínica/assistencial, onde será usado e por que não há item equivalente no catálogo.':'Descreva o problema ocorrido (lote, data, setor, o que aconteceu) e se há alternativa.')+'" oninput="PAD.set(\'mensagem\',this.value)">'+esc(f.mensagem)+'</textarea></div>'+
     '<div class="pd-sec">🖼️ Imagens de referência <span style="font-weight:500;color:var(--text3);text-transform:none;letter-spacing:0">(até 5 — foto da embalagem, bula, produto…)</span></div>'+
     '<label class="oci-drop" style="padding:14px" for="pd-file"><div style="font-weight:700">📷 Tirar foto ou escolher imagens</div><div style="font-size:.74rem;color:var(--text3)">JPG, PNG ou WEBP — são reduzidas automaticamente</div><input type="file" id="pd-file" accept="image/*" multiple style="display:none" onchange="PAD.fotos(this.files);this.value=\'\'"></label>'+
     '<div class="pd-fotos">'+P.fotos.map(function(x,i){return '<div class="pd-foto"><img src="'+x.preview+'" alt=""><button onclick="PAD.tiraFoto('+i+')" title="Remover">✕</button></div>';}).join('')+'</div>'+
     '<div style="font-size:.74rem;color:var(--text3);margin-top:10px">Ao enviar, um e-mail é disparado automaticamente para o setor de Compras, com cópia para os administradores e para o seu e-mail ('+esc((usuario()||{}).email||'')+').</div>';
+  pintaGrupo();
 }
 function set(k,v){ if(P.form) P.form[k]=v; }
-function setTipo(t){ if(P.form.tipo===t) return; P.form.tipo=t; P.form.motivo=''; renderForm(); }
+function setTipo(t){
+  if(P.form.tipo===t) return; P.form.tipo=t; P.form.motivo=''; P.form.codigo=''; P.form.nome=''; P.form.marca=''; P.busca=''; P.grupo=null;
+  renderForm();
+}
 function busca(v){ P.busca=v; var el=document.activeElement, pos=el&&el.selectionStart; renderForm(); var n=$('pd-busca'); if(n){ n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){} } }
 function escolheProd(id){
   var p=produtos().find(function(x){return x.id==id;}); if(!p) return;
   P.form.codigo=String(p.cod_bionexo||p.cod_hlr||''); P.form.nome=p.material; P.busca=''; renderForm();
+  var m=$('pd-marca'); if(m) m.focus(); verificaGrupo();
 }
-function limpaProd(){ P.form.codigo=''; renderForm(); }
+function limpaProd(){ P.form.codigo=''; P.form.nome=''; P.form.marca=''; P.grupo=null; renderForm(); }
+// Avisa se outros setores já pediram a desqualificação do mesmo item + marca
+function pintaGrupo(){
+  var d=$('pd-grupo'); if(!d) return; var g=P.grupo;
+  if(!g||!g.total){ d.innerHTML=''; return; }
+  var setores=g.setores.map(function(x){return esc(x.setor)+(x.n>1?' ('+x.n+')':'');}).join(' • ');
+  d.innerHTML='<div class="pd-alerta">⚠️ '+(g.setores.length>=2?'<b>'+g.setores.length+' setores</b> já solicitaram':'Já existe <b>'+g.total+' solicitação</b> de')+' a desqualificação deste item e marca: <b>'+setores+'</b>.<br><span style="font-size:.76rem">Sua solicitação será somada às demais para a análise.</span></div>';
+}
+function verificaGrupo(){
+  clearTimeout(P.tmr); var f=P.form;
+  if(!f||f.tipo!=='desqualificacao'||!f.codigo||!String(f.marca).trim()){ P.grupo=null; pintaGrupo(); return; }
+  var k=chave(f.codigo,f.marca);
+  P.tmr=setTimeout(async function(){
+    try{
+      var r=await window.vnAuth.chamar('checarDesqualificacao',{codigo:f.codigo,marca:f.marca},12000);
+      if(P.form&&chave(P.form.codigo,P.form.marca)===k){ P.grupo=(r&&r.ok)?r:null; pintaGrupo(); }
+    }catch(e){}
+  },450);
+}
 function comprimir(file){
   return new Promise(function(res,rej){
     var img=new Image(), url=URL.createObjectURL(file);
@@ -9914,9 +9953,11 @@ function fechaForm(){ var m=$('modal-padron-form'); if(m) m.classList.remove('op
 
 async function enviar(){
   var f=P.form, msg=$('pd-msg'), u=usuario(); msg.style.color='var(--red)';
-  var erros=[];
+  var erros=[], desq=f.tipo==='desqualificacao';
   if(!String(f.setor).trim()) erros.push('informe o setor');
-  if(!String(f.nome).trim()) erros.push('informe o nome do produto');
+  if(desq&&!f.codigo) erros.push('selecione o item do estoque');
+  if(!desq&&!String(f.nome).trim()) erros.push('informe o nome do produto');
+  if(desq&&!String(f.marca).trim()) erros.push('informe a marca');
   if(!f.motivo) erros.push('escolha o motivo');
   if(String(f.mensagem).trim().length<10) erros.push('escreva a justificativa (mín. 10 caracteres)');
   if(erros.length){ msg.textContent='Falta: '+erros.join(', ')+'.'; return; }
@@ -9924,7 +9965,7 @@ async function enviar(){
   var btn=$('pd-enviar'); btn.disabled=true; btn.textContent='Enviando…'; msg.style.color='var(--text2)'; msg.textContent='Enviando solicitação e e-mails…';
   var body={action:'registrarPadronizacao',tipo:f.tipo,setor:f.setor.trim(),urgencia:f.urgencia,motivo:f.motivo,mensagem:f.mensagem.trim(),
     solicitante:{nome:u.name||'',email:u.email},
-    produto:{nome:f.nome.trim(),codigo:f.codigo,marca:f.marca.trim(),apresentacao:f.apresentacao.trim(),fornecedor:f.fornecedor.trim(),consumo:f.consumo.trim()},
+    produto:{nome:f.nome.trim(),codigo:desq?f.codigo:'',marca:f.marca.trim(),apresentacao:desq?'':f.apresentacao.trim(),fornecedor:'',consumo:desq?'':f.consumo.trim()},
     fotos:P.fotos.map(function(x){return {nome:x.nome,mime:x.mime,base64:x.base64};})};
   try{
     var r=await fetch(GS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
@@ -9933,8 +9974,9 @@ async function enviar(){
     if(!j||!j.success) throw new Error((j&&(j.message||j.error))||'O servidor não confirmou o envio. Verifique se o script do Google foi atualizado.');
     P.lista.unshift(j.record); try{ gsCache['padronizacoes']=null; }catch(e){}
     fechaForm(); renderPagina(); atualizaBadge();
-    if(j.email&&j.email.ok) toastMsg('✅ Solicitação '+j.id+' enviada! E-mail disparado com cópia para você e para os administradores.');
-    else toastMsg('⚠️ Solicitação '+j.id+' registrada, mas o e-mail não saiu'+((j.email&&j.email.erro)?' ('+String(j.email.erro).slice(0,80)+')':'')+'. Avise o administrador.','warning');
+    var extra=(j.grupo&&j.grupo.setores&&j.grupo.setores.length>=2)?' ⚠️ '+j.grupo.setores.length+' setores já pediram a desqualificação deste item e marca.':'';
+    if(j.email&&j.email.ok) toastMsg('✅ Solicitação '+j.id+' enviada! E-mail disparado com cópia para você e para os administradores.'+extra);
+    else toastMsg('⚠️ Solicitação '+j.id+' registrada, mas o e-mail não saiu'+((j.email&&j.email.erro)?' ('+String(j.email.erro).slice(0,80)+')':'')+'. Avise o administrador.'+extra,'warning');
   }catch(e){
     btn.disabled=false; btn.textContent='📨 Enviar solicitação'; msg.style.color='var(--red)';
     msg.textContent='Não foi possível enviar: '+(e&&e.message||e);
@@ -9942,6 +9984,7 @@ async function enviar(){
 }
 
 /* ───────────── detalhe + andamento (admin) ───────────── */
+function statusSel(id,atual){ return '<select class="form-input" id="'+id+'">'+Object.keys(STATUS).map(function(k){return '<option value="'+k+'"'+(atual===k?' selected':'')+'>'+STATUS[k][0]+'</option>';}).join('')+'</select>'; }
 function ver(id){
   var r=P.lista.find(function(x){return String(x.id)===String(id);}); if(!r) return; garanteModais();
   var p=r.produto||{}, st=STATUS[r.status]||[r.status,'badge-gray'];
@@ -9949,11 +9992,20 @@ function ver(id){
   var imgs=(r.imagens||[]).length?'<div class="pd-sec">🖼️ Imagens de referência</div><div class="pd-fotos">'+r.imagens.map(function(m){
       return m.url?'<a class="pd-foto" href="'+esc(m.url)+'" target="_blank" rel="noopener"><img src="'+esc(m.thumb||m.url)+'" alt="'+esc(m.nome)+'" onerror="this.style.display=\'none\';this.parentNode.insertAdjacentHTML(\'beforeend\',\'<span style=&quot;font-size:.7rem;padding:6px&quot;>abrir imagem</span>\')"></a>':'<span class="badge badge-gray">'+esc(m.nome)+' (somente no e-mail)</span>'; }).join('')+'</div>':'';
   var hist='<div class="pd-sec">🕘 Andamento</div>'+(r.historico||[]).slice().reverse().map(function(h){var s=STATUS[h.status]||[h.status,'badge-gray']; return '<div class="pd-hist"><span class="badge '+s[1]+'">'+s[0]+'</span> <b>'+esc(h.por||'')+'</b> <span style="color:var(--text3);font-size:.74rem">'+esc(fmtDataHora(h.data))+'</span>'+(h.texto?'<div style="margin-top:4px;font-size:.82rem">'+esc(h.texto)+'</div>':'')+'</div>';}).join('');
-  var adm=ehAdmin()?'<div class="pd-sec">🛠️ Responder / atualizar andamento</div><div class="pd-grid"><div class="pd-f"><label>Novo status</label><select class="form-input" id="pv-status">'+Object.keys(STATUS).map(function(k){return '<option value="'+k+'"'+(r.status===k?' selected':'')+'>'+STATUS[k][0]+'</option>';}).join('')+'</select></div></div><div class="pd-f"><label>Resposta ao solicitante</label><textarea class="form-input" id="pv-resp" rows="3" placeholder="Ex.: Item aprovado pela comissão — cadastro em andamento."></textarea></div><button class="btn btn-primary" onclick="PAD.salvaAndamento(\''+esc(r.id)+'\')">💾 Salvar andamento</button>':'';
+  var g=(r.tipo==='desqualificacao')?grupos()[chaveDe(r)]:null, caixaG='';
+  if(g&&g.reqs.length>=2){
+    caixaG='<div class="pd-alerta" style="margin-top:14px">'+(nSetores(g)>=2?'👥 <b>'+nSetores(g)+' setores</b> solicitaram a desqualificação deste item e marca':'Há <b>'+g.reqs.length+' solicitações</b> deste item e marca')+': <b>'+listaSetores(g)+'</b>'+
+      (ehAdmin()?' &nbsp; <button class="btn btn-sm btn-primary" onclick="PAD.verGrupo(\''+esc(g.chave)+'\')">Gerenciar todas</button>':'')+'</div>';
+  }
+  var adm=ehAdmin()?'<div class="pd-sec">🛠️ Responder / atualizar andamento</div><div class="pd-grid"><div class="pd-f"><label>Novo status</label>'+statusSel('pv-status',r.status)+'</div></div><div class="pd-f"><label>Resposta ao solicitante</label><textarea class="form-input" id="pv-resp" rows="3" placeholder="Ex.: Item aprovado pela comissão — cadastro em andamento."></textarea></div><button class="btn btn-primary" onclick="PAD.salvaAndamento(\''+esc(r.id)+'\')">💾 Salvar andamento</button>':'';
   $('pv-titulo').innerHTML=esc(r.id)+' — '+(r.tipo==='padronizacao'?'🆕 Padronização':'⛔ Desqualificação')+' &nbsp;<span class="badge '+st[1]+'">'+st[0]+'</span>';
-  $('pv-corpo').innerHTML='<table class="oci-tab"><tbody>'+linha('Produto',p.nome)+linha('Código no cadastro',p.codigo)+linha('Marca / fabricante',p.marca)+linha('Apresentação',p.apresentacao)+linha('Fornecedor',p.fornecedor)+linha('Consumo médio mensal',p.consumo)+linha('Motivo',r.motivo)+linha('Urgência',r.urgencia==='alta'?'ALTA':'Normal')+linha('Setor',r.setor)+linha('Solicitante',((r.solicitante||{}).nome||'')+' — '+((r.solicitante||{}).email||''))+linha('Enviada em',fmtDataHora(r.criado_em))+'</tbody></table>'+
+  $('pv-corpo').innerHTML='<table class="oci-tab"><tbody>'+linha('Produto',p.nome)+linha('Código no cadastro',p.codigo)+linha('Marca / fabricante',p.marca)+linha('Apresentação',p.apresentacao)+linha('Consumo médio mensal',p.consumo)+linha('Motivo',r.motivo)+linha('Urgência',r.urgencia==='alta'?'ALTA':'Normal')+linha('Setor',r.setor)+linha('Solicitante',((r.solicitante||{}).nome||'')+' — '+((r.solicitante||{}).email||''))+linha('Enviada em',fmtDataHora(r.criado_em))+'</tbody></table>'+caixaG+
     '<div class="pd-msgbox"><b>Mensagem do solicitante</b><div style="margin-top:6px;white-space:pre-wrap">'+esc(r.mensagem)+'</div></div>'+imgs+hist+adm;
   $('modal-padron-ver').classList.add('open');
+}
+async function gravaRegistro(r){
+  var res=await gsUpdate('padronizacoes',r.id,{json:JSON.stringify(r)});
+  return !!(res&&res.status==='ok');
 }
 async function salvaAndamento(id){
   var r=P.lista.find(function(x){return String(x.id)===String(id);}); if(!r) return;
@@ -9961,13 +10013,38 @@ async function salvaAndamento(id){
   if(st===r.status&&!txt){ toastMsg('Escolha outro status ou escreva uma resposta.','warning'); return; }
   r.status=st; (r.historico=r.historico||[]).push({data:new Date().toISOString(),por:(u&&u.name)||'Admin',status:st,texto:txt});
   try{
-    showLoading('Salvando...');
-    var res=await gsUpdate('padronizacoes',r.id,{json:JSON.stringify(r)});
-    try{ gsCache['padronizacoes']=null; }catch(e){}
-    hideLoading();
-    if(res&&res.status==='ok') toastMsg('✅ Andamento salvo.'); else toastMsg('⚠️ Não foi possível salvar no servidor.','warning');
+    showLoading('Salvando...'); var ok=await gravaRegistro(r);
+    try{ gsCache['padronizacoes']=null; }catch(e){} hideLoading();
+    toastMsg(ok?'✅ Andamento salvo.':'⚠️ Não foi possível salvar no servidor.',ok?'success':'warning');
   }catch(e){ try{hideLoading();}catch(x){} toastMsg('⚠️ Erro ao salvar.','warning'); }
   renderPagina(); atualizaBadge(); ver(id);
+}
+// Gerenciar de uma vez todas as solicitações do mesmo item + marca
+function verGrupo(k){
+  var g=grupos()[k]; if(!g) return; garanteModais();
+  $('pv-titulo').innerHTML='👥 '+esc(g.nome)+' — <span style="color:var(--red)">'+esc(g.marca)+'</span>';
+  $('pv-corpo').innerHTML=
+    '<div class="pd-alerta">'+(nSetores(g)>=2?'<b>'+nSetores(g)+' setores</b> pediram':'Pedidos de')+' a desqualificação deste item e marca (cód '+esc(g.codigo)+'): <b>'+listaSetores(g)+'</b></div>'+
+    '<div style="overflow-x:auto"><table class="oci-tab"><thead><tr><th>Nº</th><th>Setor</th><th>Solicitante</th><th>Data</th><th>Status</th><th>Mensagem</th></tr></thead><tbody>'+
+    g.reqs.slice().sort(function(a,b){return String(a.criado_em).localeCompare(String(b.criado_em));}).map(function(r){var s=STATUS[r.status]||[r.status,'badge-gray'];
+      return '<tr style="cursor:pointer" onclick="PAD.ver(\''+esc(r.id)+'\')"><td><b>'+esc(r.id)+'</b></td><td>'+esc(r.setor)+'</td><td>'+esc((r.solicitante||{}).nome||'')+'</td><td style="white-space:nowrap">'+esc(fmtDataHora(r.criado_em))+'</td><td><span class="badge '+s[1]+'">'+s[0]+'</span></td><td style="max-width:260px;font-size:.76rem;color:var(--text2)">'+esc(String(r.mensagem||'').slice(0,140))+'</td></tr>';}).join('')+'</tbody></table></div>'+
+    (ehAdmin()?'<div class="pd-sec">🛠️ Aplicar a todas as '+g.reqs.length+' solicitações deste item e marca</div><div class="pd-grid"><div class="pd-f"><label>Novo status</label>'+statusSel('pg-status','em_analise')+'</div></div>'+
+      '<div class="pd-f"><label>Resposta (enviada ao histórico de cada solicitação)</label><textarea class="form-input" id="pg-resp" rows="3" placeholder="Ex.: Marca desqualificada pela comissão após múltiplas notificações."></textarea></div>'+
+      '<button class="btn btn-primary" onclick="PAD.salvaGrupo(\''+esc(k)+'\')">💾 Aplicar a todas</button>':'');
+  $('modal-padron-ver').classList.add('open');
+}
+async function salvaGrupo(k){
+  var g=grupos()[k]; if(!g) return; var st=$('pg-status').value, txt=$('pg-resp').value.trim(), u=usuario();
+  if(!confirm('Aplicar "'+STATUS[st][0]+'" às '+g.reqs.length+' solicitações de '+g.nome+' ('+g.marca+')?')) return;
+  var okN=0;
+  showLoading('Atualizando '+g.reqs.length+' solicitações...');
+  for(var i=0;i<g.reqs.length;i++){
+    var r=g.reqs[i]; r.status=st; (r.historico=r.historico||[]).push({data:new Date().toISOString(),por:(u&&u.name)||'Admin',status:st,texto:(txt||'Atualização em grupo (mesmo item e marca)')});
+    try{ if(await gravaRegistro(r)) okN++; }catch(e){}
+  }
+  try{ gsCache['padronizacoes']=null; }catch(e){} try{hideLoading();}catch(e){}
+  toastMsg(okN===g.reqs.length?'✅ '+okN+' solicitações atualizadas.':'⚠️ '+okN+' de '+g.reqs.length+' atualizadas. Tente novamente.',okN===g.reqs.length?'success':'warning');
+  renderPagina(); atualizaBadge(); $('modal-padron-ver').classList.remove('open');
 }
 
 /* ───────────── regras do perfil solicitante + ganchos ───────────── */
@@ -9998,9 +10075,9 @@ var _logout=window.doLogout;
 if(typeof _logout==='function'){ window.doLogout=function(){ document.body.classList.remove('vn-solicitante'); P.lista=[]; P.carregado=false; return _logout.apply(this,arguments); }; }
 
 criaPagina();
-window.PAD={novo:novoForm,fechaForm:fechaForm,tipo:setTipo,set:set,busca:busca,escolheProd:escolheProd,limpaProd:limpaProd,fotos:addFotos,tiraFoto:tiraFoto,enviar:enviar,
-  ver:ver,fechaVer:function(){$('modal-padron-ver').classList.remove('open');},salvaAndamento:salvaAndamento,
-  filtra:function(k,v){P.filtro[k]=v;renderPagina();if(k==='q'){var i=document.querySelector('#padron-corpo input.form-input');if(i){i.focus();i.setSelectionRange(v.length,v.length);}}},recarrega:function(){carregar(true).then(renderPagina);},_P:P};
+window.PAD={novo:novoForm,fechaForm:fechaForm,tipo:setTipo,set:set,busca:busca,escolheProd:escolheProd,limpaProd:limpaProd,verificaGrupo:verificaGrupo,fotos:addFotos,tiraFoto:tiraFoto,enviar:enviar,
+  ver:ver,verGrupo:verGrupo,salvaGrupo:salvaGrupo,fechaVer:function(){$('modal-padron-ver').classList.remove('open');},salvaAndamento:salvaAndamento,
+  filtra:function(k,v){P.filtro[k]=v;renderPagina();if(k==='q'){var i=document.querySelector('#padron-corpo input.form-input');if(i){i.focus();i.setSelectionRange(v.length,v.length);}}},recarrega:function(){carregar(true).then(renderPagina);},_P:P,_grupos:grupos};
 })();
 
 </script>
